@@ -170,7 +170,7 @@ def build_report(assertion, packages, sidecar_path, checksum_path=None):
             "reportVersion": "1.0",
             "assertionId": assertion.get("assertionId") if isinstance(assertion, dict) else None,
             "status": "invalid",
-            "validationErrors": [error.message for error in errors],
+            "validationErrors": errors,
             "integrity": integrity,
             "assertion": assertion,
         }
