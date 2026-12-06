@@ -89,6 +89,22 @@ class SRACCorrelationTest(TestCase):
         self.assertEqual("invalid", report["status"])
         self.assertEqual("invalid", report["integrity"]["status"])
 
+    def test_broken_internal_reference_is_invalid(self):
+        self.assertion["impactAnalysis"] = [{
+            "id": "analysis-1",
+            "trigger": {"type": "change", "uri": "https://example.test/change/1"},
+            "impactAnalysisStatus": "complete",
+            "impactedElement": ["missing-evidence"],
+            "addedElement": [],
+            "modifiedElement": [],
+            "removedElement": [],
+            "decisions": [],
+        }]
+        self.write_assertion()
+        report = srac.build_report(self.assertion, [], self.sidecar)
+        self.assertEqual("invalid", report["status"])
+        self.assertTrue(any("missing-evidence" in error for error in report["validationErrors"]))
+
     def test_sidecar_digest_is_preserved(self):
         report = srac.build_report(self.assertion, [], self.sidecar)
         expected = hashlib.sha256(self.sidecar.read_bytes()).hexdigest()
