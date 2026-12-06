@@ -33,17 +33,26 @@ class LoadSRAC(Pipeline):
             )
 
         sidecar_path = sidecars[0]
-        with sidecar_path.open(encoding="utf-8") as stream:
-            assertion = json.load(stream)
-
         checksum_path = sidecar_path.with_name(sidecar_path.name + ".sha256")
         packages = list(self.project.discoveredpackages.all())
-        report = srac.build_report(
-            assertion=assertion,
-            packages=packages,
-            sidecar_path=sidecar_path,
-            checksum_path=checksum_path if checksum_path.is_file() else None,
-        )
+        try:
+            with sidecar_path.open(encoding="utf-8") as stream:
+                assertion = json.load(stream)
+        except (json.JSONDecodeError, UnicodeDecodeError) as error:
+            report = srac.build_report(
+                assertion=None,
+                packages=packages,
+                sidecar_path=sidecar_path,
+                checksum_path=checksum_path if checksum_path.is_file() else None,
+            )
+            report["validationErrors"] = [f"Malformed JSON sidecar: {error}"]
+        else:
+            report = srac.build_report(
+                assertion=assertion,
+                packages=packages,
+                sidecar_path=sidecar_path,
+                checksum_path=checksum_path if checksum_path.is_file() else None,
+            )
 
         output_path = self.project.get_output_file_path("srac-report", "json")
         with output_path.open("w", encoding="utf-8", newline="\n") as stream:
