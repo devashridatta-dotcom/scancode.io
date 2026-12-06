@@ -1,0 +1,10 @@
+about_resource: synthetic.srac.json
+name: Synthetic SRAC safety-related assertion
+version: 0.2-draft
+download_url: https://github.com/eclipse-score/reference_integration/blob/refs/pull/370/head/srac/examples/synthetic-safety-related.srac.json
+license_expression: apache-2.0
+copyright: Copyright (c) 2026 Contributors to the Eclipse Foundation
+description: >
+  Unmodified fictional automotive example from reference_integration PR 370.
+  Source blob 6ebfb1d530ff626fd0b4263ec9aa3fa68993b1b6.
+  Illustrative only; not evidence of safety qualification.

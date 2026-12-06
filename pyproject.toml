@@ -94,7 +94,7 @@ dependencies = [
   "pyinstrument==5.1.4",
   # CycloneDX
   "cyclonedx-python-lib==11.13.0",
-  "jsonschema==4.26.0",
+  "jsonschema[format-nongpl]==4.26.0",
   # MatchCode-toolkit
   "matchcode-toolkit==7.2.2",
   # Univers
@@ -173,6 +173,7 @@ inspect_elf_binaries = "scanpipe.pipelines.inspect_elf_binaries:InspectELFBinari
 inspect_packages = "scanpipe.pipelines.inspect_packages:InspectPackages"
 load_inventory = "scanpipe.pipelines.load_inventory:LoadInventory"
 load_sbom = "scanpipe.pipelines.load_sbom:LoadSBOM"
+load_srac = "scanpipe.pipelines.load_srac:LoadSRAC"
 map_deploy_to_develop = "scanpipe.pipelines.deploy_to_develop:DeployToDevelop"
 match_to_matchcode = "scanpipe.pipelines.match_to_matchcode:MatchToMatchCode"
 populate_purldb = "scanpipe.pipelines.populate_purldb:PopulatePurlDB"

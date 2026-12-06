@@ -1,0 +1,10 @@
+about_resource: srac-0.2-draft.schema.json
+name: Experimental S-CORE SRAC profile
+version: 0.2-draft
+download_url: https://github.com/eclipse-score/reference_integration/blob/refs/pull/370/head/srac/schema/srac.schema.json
+license_expression: apache-2.0
+copyright: Copyright (c) 2026 Contributors to the Eclipse Foundation
+description: >
+  Snapshot from eclipse-score/reference_integration PR 370.
+  Source blob fab51c8c3612455a727852fb89f517e5eab9c18e. Unmodified experimental schema;
+  not an approved S-CORE or released SPDX/CycloneDX specification.

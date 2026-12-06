@@ -203,6 +203,77 @@ Load SBOM
     :members:
     :member-order: bysource
 
+
+.. _pipeline_load_srac:
+
+Load SRAC (experimental)
+------------------------
+
+The optional ``load_srac`` pipeline imports one SPDX or CycloneDX SBOM and
+correlates one externally authored SRAC assertion. Create a fresh project with:
+
+* One SBOM supported by ``load_sbom``.
+* One ``*.srac.json`` sidecar using the experimental ``0.2-draft`` profile.
+* A companion ``*.srac.json.sha256`` file containing only the lowercase SHA-256
+  digest of the exact sidecar bytes, optionally followed by a newline.
+
+Select ``load_srac`` as the project's pipeline. It includes SBOM import; there is
+no need to run ``load_sbom`` first. Download ``srac-report-<timestamp>.json`` from
+the project outputs. Report content is deterministic for identical inputs;
+the output filename follows the usual project timestamp convention.
+
+The report records the supplied assertion and its original bytes (base64),
+expected and actual sidecar digests, the SBOM digest, correlation status, and
+matching SBOM references. Matching requires the complete normalized PURL
+(including qualifiers and subpath) and an exact concrete version. A versionless
+subject PURL uses the explicit subject version. Duplicate exact candidates are
+ambiguous, and no candidate is selected. Superseded or withdrawn assertions and
+version mismatches for an otherwise identical PURL are stale. Other missing
+identities are unmatched. Invalid schema, internal references, PURL/version
+conflicts, or sidecar integrity failures are invalid.
+
+Only ``matched`` records include matches. All other statuses create project
+errors and remain available for review in the output report. As with other
+pipelines, project messages must be checked alongside pipeline completion;
+a completed run alone does not mean that its assertion matched.
+
+This proof of concept uses the schema snapshot from
+`Eclipse S-CORE reference integration PR 370
+<https://github.com/eclipse-score/reference_integration/pull/370>`_.
+The schema and synthetic assertion retain their Apache-2.0 source attribution.
+This is a draft profile, not released normative SPDX or CycloneDX support.
+
+The checksum checks consistency against the uploaded digest; it does not
+authenticate its author. Evidence and source-of-truth references are preserved
+without fetching their targets. Staleness checks cover version and authored
+supersession/withdrawal, not remote evidence freshness. The pipeline does not
+create safety classifications, change approvals, or modify SBOM exports.
+
+Synthetic automotive example
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The ``scanpipe/tests/data/srac/`` directory contains a fictional brake monitor
+assertion with requirements, evidence and change-impact decisions, plus equivalent
+SPDX and CycloneDX SBOMs. It makes no safety claim about a real component.
+
+For a demonstration, copy ``synthetic.srac.json`` and either SBOM into a new
+directory. Generate the checksum there before uploading these three files::
+
+    import hashlib
+    from pathlib import Path
+
+    sidecar = Path("synthetic.srac.json")
+    digest = hashlib.sha256(sidecar.read_bytes()).hexdigest()
+    sidecar.with_suffix(".json.sha256").write_text(digest, encoding="ascii")
+
+Run ``load_srac`` and inspect the matched assertion and its preserved authored
+review state in the report. Editing the assertion without regenerating its
+checksum demonstrates an invalid integrity result.
+
+.. autoclass:: scanpipe.pipelines.load_srac.LoadSRAC()
+    :members:
+    :member-order: bysource
+
 .. _pipeline_resolve_dependencies:
 
 Resolve Dependencies

@@ -1,0 +1,39 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "Synthetic automotive demonstration",
+  "documentNamespace": "https://example.com/spdx/synthetic-srac-1",
+  "creationInfo": {
+    "creators": [
+      "Tool: synthetic-srac-example"
+    ],
+    "created": "2026-09-26T00:00:00Z"
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-synthetic-brake-monitor",
+      "name": "synthetic-brake-monitor",
+      "versionInfo": "1.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:generic/synthetic-brake-monitor@1.0.0"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-synthetic-brake-monitor"
+    }
+  ]
+}
