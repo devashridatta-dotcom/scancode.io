@@ -27,7 +27,65 @@ def load_schema():
 def validate_assertion(assertion):
     """Return validation errors for one SRAC 0.2-draft assertion."""
     validator = Draft202012Validator(load_schema())
-    return sorted(validator.iter_errors(assertion), key=lambda error: list(error.absolute_path))
+    errors = [error.message for error in validator.iter_errors(assertion)]
+    if not isinstance(assertion, dict):
+        return errors
+
+    # Resolve profile-internal references without interpreting their meaning.
+    known_ids = set()
+    for collection_name in ("requirements", "evidence"):
+        collection = assertion.get(collection_name, [])
+        if isinstance(collection, list):
+            known_ids.update(
+                item.get("id") for item in collection
+                if isinstance(item, dict) and isinstance(item.get("id"), str)
+            )
+    analyses = assertion.get("impactAnalysis", [])
+    if isinstance(analyses, list):
+        for analysis in analyses:
+            if not isinstance(analysis, dict):
+                continue
+            if isinstance(analysis.get("id"), str):
+                known_ids.add(analysis["id"])
+            for decision in analysis.get("decisions", []):
+                if isinstance(decision, dict) and isinstance(decision.get("id"), str):
+                    known_ids.add(decision["id"])
+            for verification in analysis.get("requirementVerification", []):
+                if isinstance(verification, dict) and isinstance(verification.get("id"), str):
+                    known_ids.add(verification["id"])
+
+    def check_references(value, path):
+        if not isinstance(value, list):
+            return
+        for index, identifier in enumerate(value):
+            if isinstance(identifier, str) and identifier not in known_ids:
+                errors.append(f"{path}[{index}] references unknown assertion element {identifier!r}")
+
+    if isinstance(analyses, list):
+        for index, analysis in enumerate(analyses):
+            if not isinstance(analysis, dict):
+                continue
+            for field in ("impactedElement", "addedElement", "modifiedElement", "removedElement"):
+                check_references(analysis.get(field), f"impactAnalysis[{index}].{field}")
+            for decision_index, decision in enumerate(analysis.get("decisions", [])):
+                if isinstance(decision, dict):
+                    check_references(
+                        decision.get("appliesTo"),
+                        f"impactAnalysis[{index}].decisions[{decision_index}].appliesTo",
+                    )
+            for verification_index, verification in enumerate(
+                analysis.get("requirementVerification", [])
+            ):
+                if isinstance(verification, dict):
+                    check_references(
+                        verification.get("verifies"),
+                        f"impactAnalysis[{index}].requirementVerification[{verification_index}].verifies",
+                    )
+                    check_references(
+                        verification.get("evidence"),
+                        f"impactAnalysis[{index}].requirementVerification[{verification_index}].evidence",
+                    )
+    return sorted(set(errors))
 
 
 def sha256_file(path):
@@ -102,7 +160,8 @@ def build_report(assertion, packages, sidecar_path, checksum_path=None):
     digest = sha256_file(sidecar_path)
     integrity = {"algorithm": "SHA-256", "digest": digest, "status": "computed"}
     if checksum_path and Path(checksum_path).is_file():
-        expected = Path(checksum_path).read_text(encoding="utf-8").strip().split()[0].lower()
+        checksum_fields = Path(checksum_path).read_text(encoding="utf-8").strip().split()
+        expected = checksum_fields[0].lower() if checksum_fields else ""
         if expected != digest:
             integrity["status"] = "invalid"
             integrity["expectedDigest"] = expected
