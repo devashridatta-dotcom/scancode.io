@@ -203,6 +203,20 @@ Load SBOM
     :members:
     :member-order: bysource
 
+.. _pipeline_load_srac:
+
+Load SRAC
+---------
+
+.. note::
+    Run this pipeline after :ref:`pipeline_load_sbom` has imported the project's
+    SPDX or CycloneDX packages. See :doc:`srac-sidecar` for the experimental
+    sidecar profile, input requirements, and report semantics.
+
+.. autoclass:: scanpipe.pipelines.load_srac.LoadSRAC()
+    :members:
+    :member-order: bysource
+
 .. _pipeline_resolve_dependencies:
 
 Resolve Dependencies
