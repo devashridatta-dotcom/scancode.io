@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "0.2-draft",
+  "assertionId": "synthetic-brake-monitor-assertion-001",
+  "subject": {
+    "name": "synthetic-brake-monitor",
+    "purl": "pkg:generic/synthetic-brake-monitor@1.0.0",
+    "version": "1.0.0"
+  },
+  "safetyRelevance": {
+    "status": "undetermined",
+    "classification": "not-assigned"
+  },
+  "rationale": "Synthetic example only. No safety classification or approval is asserted.",
+  "evidence": [
+    {
+      "id": "synthetic-test-report-001",
+      "type": "verification-report",
+      "uri": "https://example.test/evidence/synthetic-test-report-001"
+    }
+  ],
+  "assertion": {
+    "status": "draft",
+    "author": {
+      "name": "Synthetic Example Author"
+    },
+    "created": "2026-01-01T00:00:00Z"
+  }
+}
