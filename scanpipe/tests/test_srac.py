@@ -105,6 +105,12 @@ class SRACCorrelationTest(TestCase):
         self.assertEqual("invalid", report["status"])
         self.assertTrue(any("missing-evidence" in error for error in report["validationErrors"]))
 
+    def test_malformed_json_sidecar_is_reported_as_invalid(self):
+        self.sidecar.write_text("{not-json", encoding="utf-8")
+        report = srac.build_report(None, [], self.sidecar)
+        self.assertEqual("invalid", report["status"])
+        self.assertTrue(report["validationErrors"])
+
     def test_sidecar_digest_is_preserved(self):
         report = srac.build_report(self.assertion, [], self.sidecar)
         expected = hashlib.sha256(self.sidecar.read_bytes()).hexdigest()
